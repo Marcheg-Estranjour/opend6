@@ -77,7 +77,7 @@ public record DieCode(int dice, int pips) implements Comparable<DieCode> {
      * qui refait le calcul de totalPips()
      */
     public int fixedValue() {
-    	return dice * 3 + pips;
+    	return totalPips();
     }
 
     @Override
