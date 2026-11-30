@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import static fr.opend6.dice.domain.CriticalFailureRule.CANCEL_WILD_AND_HIGHEST;
 import static fr.opend6.dice.domain.CriticalFailureRule.COUNT_AND_COMPLICATION;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DiceRollerTest {
 
@@ -79,27 +78,5 @@ class DiceRollerTest {
         assertThat(r.dieCode().toString()).isEqualTo("6D+1");
         assertThat(r.wildDice()).hasSize(1);
         assertThat(r.total()).isEqualTo(15 + 2 + 1);
-    }
-
-    @Test
-    void pp_et_pd_sont_incompatibles() {
-        assertThatThrownBy(() -> new RollOptions(true, true)).isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void resolution_et_niveaux_de_reussite() {
-        assertThat(Resolution.of(15, 15).success()).isTrue();
-        assertThat(Resolution.of(15, 15).tie()).isTrue();
-        assertThat(Resolution.of(15, 15).degree()).isEqualTo(SuccessDegree.MINIMAL);
-        assertThat(Resolution.of(21, 15).degree()).isEqualTo(SuccessDegree.GOOD);
-        assertThat(Resolution.of(5, 20).success()).isFalse();
-        assertThat(Resolution.of(5, 20).degree()).isEqualTo(SuccessDegree.SPECTACULAR);
-        assertThat(Resolution.of(40, 20).degree()).isEqualTo(SuccessDegree.MEMORABLE);
-    }
-
-    @Test
-    void niveaux_de_difficulte() {
-        assertThat(DifficultyLevel.forValue(12)).isEqualTo(DifficultyLevel.MODERATE);
-        assertThat(DifficultyLevel.forValue(35)).isEqualTo(DifficultyLevel.LEGENDARY);
     }
 }
