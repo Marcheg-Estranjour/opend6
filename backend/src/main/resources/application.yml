@@ -14,6 +14,6 @@ management:
 
 opend6:
   dice:
-    critical-failure-rule: ANNULER_DE_LIBRE_ET_PLUS_HAUT
+    critical-failure-rule: CANCEL_WILD_AND_HIGHEST
   cors:
     allowed-origin: http://localhost:4200

@@ -1,8 +1,8 @@
 package fr.opend6.dice.infrastructure;
 
-import fr.opend6.dice.domain.LanceurDeDes;
-import fr.opend6.dice.domain.PolitiqueEchecCritique;
-import fr.opend6.dice.domain.SourceAleatoire;
+import fr.opend6.dice.domain.DiceRoller;
+import fr.opend6.dice.domain.CriticalFailureRule;
+import fr.opend6.dice.domain.RandomSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,9 +11,9 @@ import org.springframework.context.annotation.Configuration;
 public class DiceConfiguration {
 
     @Bean
-    public LanceurDeDes lanceurDeDes(
-            @Value("${opend6.dice.critical-failure-rule:ANNULER_DE_LIBRE_ET_PLUS_HAUT}")
-            PolitiqueEchecCritique politique) {
-        return new LanceurDeDes(SourceAleatoire.standard(), politique);
+    public DiceRoller lanceurDeDes(
+            @Value("${opend6.dice.critical-failure-rule:CANCEL_WILD_AND_HIGHEST}")
+            CriticalFailureRule politique) {
+        return new DiceRoller(RandomSource.standard(), politique);
     }
 }

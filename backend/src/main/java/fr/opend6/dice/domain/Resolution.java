@@ -3,15 +3,15 @@ package fr.opend6.dice.domain;
 /**
  * Résolution d'un jet face à un niveau de difficulté, avec niveau de réussite / d'échec (p.101).
  *
- * @param reussite vrai si total >= difficulté
- * @param marge    total - difficulté (négative en cas d'échec)
- * @param degre    ampleur de la réussite ou de l'échec
- * @param egalite  vrai si total == difficulté (option p.97 : le MJ peut faire relancer)
+ * @param success vrai si total >= difficulté
+ * @param margin    total - difficulté (négative en cas d'échec)
+ * @param degree    ampleur de la réussite ou de l'échec
+ * @param tie  vrai si total == difficulté (option p.97 : le MJ peut faire relancer)
  */
-public record Resolution(boolean reussite, int marge, DegreResultat degre, boolean egalite) {
+public record Resolution(boolean success, int margin, SuccessDegree degree, boolean tie) {
 
-    public static Resolution de(int total, int difficulte) {
-        int marge = total - difficulte;
-        return new Resolution(marge >= 0, marge, DegreResultat.pourEcart(Math.abs(marge)), marge == 0);
+    public static Resolution of(int total, int difficulty) {
+        int margin = total - difficulty;
+        return new Resolution(margin >= 0, margin, SuccessDegree.forMargin(Math.abs(margin)), margin == 0);
     }
 }
