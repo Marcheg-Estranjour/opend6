@@ -10,34 +10,34 @@ import java.util.regex.Pattern;
  * sur une fiche : elle est convertie en dés. Ex. 5D+4 devient 6D+1.
  * La forme est donc toujours normalisée : 0 &lt;= pips &lt;= 2.
  */
-public record CodeDe(int des, int pips) implements Comparable<CodeDe> {
+public record DieCode(int dice, int pips) implements Comparable<DieCode> {
 
-    public static final int PIPS_PAR_DE = 3;
-    public static final CodeDe ZERO = new CodeDe(0, 0);
+    public static final int PIPS_PER_DIE = 3;
+    public static final DieCode ZERO = new DieCode(0, 0);
 
     private static final Pattern FORMAT =
             Pattern.compile("^\\s*(\\d+)\\s*[dD]\\s*(?:([+-])\\s*(\\d+))?\\s*$");
 
-    public CodeDe {
-        int total = des * PIPS_PAR_DE + pips;
+    public DieCode {
+        int total = dice * PIPS_PER_DIE + pips;
         if (total < 0) {
-            throw new IllegalArgumentException("Un Code-Dé ne peut pas être négatif : " + des + "D" + pips);
+            throw new IllegalArgumentException("Un Code-Dé ne peut pas être négatif : " + dice + "D" + pips);
         }
-        des = total / PIPS_PAR_DE;
-        pips = total % PIPS_PAR_DE;
+        dice = total / PIPS_PER_DIE;
+        pips = total % PIPS_PER_DIE;
     }
 
-    public static CodeDe de(int des) {
-        return new CodeDe(des, 0);
+    public static DieCode ofDice(int dice) {
+        return new DieCode(dice, 0);
     }
 
     /** Construit un Code-Dé à partir d'un nombre total de pips (1D = 3 pips). */
-    public static CodeDe depuisPips(int totalPips) {
-        return new CodeDe(0, totalPips);
+    public static DieCode ofPips(int totalPips) {
+        return new DieCode(0, totalPips);
     }
 
     /** Analyse une notation du type "3D", "3D+2", "4d-1". */
-    public static CodeDe parse(String notation) {
+    public static DieCode parse(String notation) {
         if (notation == null) {
             throw new IllegalArgumentException("Notation de Code-Dé absente");
         }
@@ -45,47 +45,48 @@ public record CodeDe(int des, int pips) implements Comparable<CodeDe> {
         if (!m.matches()) {
             throw new IllegalArgumentException("Notation de Code-Dé invalide : '" + notation + "'");
         }
-        int des = Integer.parseInt(m.group(1));
+        int dice = Integer.parseInt(m.group(1));
         int pips = m.group(3) == null ? 0 : Integer.parseInt(m.group(3));
         if ("-".equals(m.group(2))) {
             pips = -pips;
         }
-        return new CodeDe(des, pips);
+        return new DieCode(dice, pips);
     }
 
     public int totalPips() {
-        return des * PIPS_PAR_DE + pips;
+        return dice * PIPS_PER_DIE + pips;
     }
 
-    public CodeDe plus(CodeDe autre) {
-        return depuisPips(totalPips() + autre.totalPips());
+    public DieCode plus(DieCode other) {
+        return ofPips(totalPips() + other.totalPips());
     }
 
     /** Soustraction bornée à 0D (un malus ne peut pas rendre un code négatif). */
-    public CodeDe moins(CodeDe autre) {
-        return depuisPips(Math.max(0, totalPips() - autre.totalPips()));
+    public DieCode minus(DieCode other) {
+        return ofPips(Math.max(0, totalPips() - other.totalPips()));
     }
 
     /** Malus de N dés (actions multiples, compétence approchante...), borné à 0D. */
-    public CodeDe malusDes(int nombreDeDes) {
-        return moins(de(nombreDeDes));
+    public DieCode minusDice(int diceCount) {
+        return minus(ofDice(diceCount));
     }
 
     /**
      * Valeur fixe d'un PNJ pour éviter un jet en opposition (p.101) :
-     * dés x 3 + pips. Ex. 3D+1 donne 10.
+     * dés x 3 + pips. Ex. 3D+1 donne 10,
+     * qui refait le calcul de totalPips()
      */
-    public int valeurFixe() {
-        return des * 3 + pips;
+    public int fixedValue() {
+    	return totalPips();
     }
 
     @Override
-    public int compareTo(CodeDe autre) {
-        return Integer.compare(totalPips(), autre.totalPips());
+    public int compareTo(DieCode other) {
+        return Integer.compare(totalPips(), other.totalPips());
     }
 
     @Override
     public String toString() {
-        return pips == 0 ? des + "D" : des + "D+" + pips;
+        return pips == 0 ? dice + "D" : dice + "D+" + pips;
     }
 }

@@ -125,6 +125,32 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
 			</plugin>
+			<plugin>
+			    <groupId>org.pitest</groupId>
+			    <artifactId>pitest-maven</artifactId>
+			    <version>1.30.2</version>
+			    <dependencies>
+			        <!-- PIT ne connaît pas JUnit Jupiter par défaut : ce plugin fait le lien -->
+			        <dependency>
+			            <groupId>org.pitest</groupId>
+			            <artifactId>pitest-junit5-plugin</artifactId>
+			            <version>1.2.3</version>
+			        </dependency>
+			    </dependencies>
+			    <configuration>
+			        <!-- On mute le domaine seulement : c'est là que vivent les règles du jeu -->
+			        <targetClasses>
+			            <param>fr.opend6.*.domain.*</param>
+			        </targetClasses>
+			        <targetTests>
+			            <param>fr.opend6.*.domain.*</param>
+			        </targetTests>
+			        <!-- Le build échoue si moins de 80 % des mutants sont tués -->
+			        <mutationThreshold>80</mutationThreshold>
+			        <!-- Un seul dossier de rapport, écrasé à chaque exécution -->
+			        <timestampedReports>false</timestampedReports>
+			    </configuration>
+			</plugin>
 		</plugins>
 	</build>
 

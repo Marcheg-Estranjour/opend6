@@ -4,12 +4,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import fr.opend6.dice.domain.CodeDe;
+import fr.opend6.dice.domain.DieCode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class CodeDeTest {
+class DieCodeTest {
 
     @ParameterizedTest
     @CsvSource({
@@ -20,37 +20,37 @@ class CodeDeTest {
             "' 2D + 1 ', 2, 1"
     })
     void analyse_et_normalise(String notation, int des, int pips) {
-        CodeDe code = CodeDe.parse(notation);
-        assertThat(code.des()).isEqualTo(des);
+        DieCode code = DieCode.parse(notation);
+        assertThat(code.dice()).isEqualTo(des);
         assertThat(code.pips()).isEqualTo(pips);
     }
 
     @Test
     void addition_exemple_medecine_p25() {
         // Savoir 3D+2 + 2D+2 dépensés en Médecine = 5D+4 = 6D+1
-        assertThat(CodeDe.parse("3D+2").plus(CodeDe.parse("2D+2"))).isEqualTo(CodeDe.parse("6D+1"));
+        assertThat(DieCode.parse("3D+2").plus(DieCode.parse("2D+2"))).isEqualTo(DieCode.parse("6D+1"));
     }
 
     @Test
     void malus_borne_a_zero() {
-        assertThat(CodeDe.parse("1D+1").malusDes(2)).isEqualTo(CodeDe.ZERO);
-        assertThat(CodeDe.parse("5D+1").malusDes(2).toString()).isEqualTo("3D+1"); // exemple p.100
+        assertThat(DieCode.parse("1D+1").minusDice(2)).isEqualTo(DieCode.ZERO);
+        assertThat(DieCode.parse("5D+1").minusDice(2).toString()).isEqualTo("3D+1"); // exemple p.100
     }
 
     @Test
     void valeur_fixe_pnj_p101() {
-        assertThat(CodeDe.parse("3D+1").valeurFixe()).isEqualTo(10);
+        assertThat(DieCode.parse("3D+1").fixedValue()).isEqualTo(10);
     }
 
     @Test
     void affichage() {
-        assertThat(CodeDe.de(4).toString()).isEqualTo("4D");
-        assertThat(new CodeDe(2, 4).toString()).isEqualTo("3D+1");
+        assertThat(DieCode.ofDice(4).toString()).isEqualTo("4D");
+        assertThat(new DieCode(2, 4).toString()).isEqualTo("3D+1");
     }
 
     @Test
     void notation_invalide() {
-        assertThatThrownBy(() -> CodeDe.parse("trois dés")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new CodeDe(0, -1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> DieCode.parse("trois dés")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new DieCode(0, -1)).isInstanceOf(IllegalArgumentException.class);
     }
 }
