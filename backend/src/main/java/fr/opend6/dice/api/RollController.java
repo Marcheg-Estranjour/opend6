@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * POST /api/rolls
- * { "code": "3D+2", "difficulty": 15, "characterPoint": false, "fatePoint": false }
+ * { "dieCode": "3D+2", "difficulty": 15, "spendCharacterPoint": false, "spendFatePoint": false }
  */
 @RestController
 @RequestMapping("/api/rolls")
@@ -36,13 +36,13 @@ public class RollController {
     }
 
     public record RollRequest(
-            @NotBlank String code,
+            @NotBlank String dieCode,
             @Min(1) Integer difficulty,
-            Boolean characterPoint,
-            Boolean fatePoint) {
+            Boolean spendCharacterPoint,
+            Boolean spendFatePoint) {
 
         RollOptions toOptions() {
-            return new RollOptions(Boolean.TRUE.equals(characterPoint), Boolean.TRUE.equals(fatePoint));
+            return new RollOptions(Boolean.TRUE.equals(spendCharacterPoint), Boolean.TRUE.equals(spendFatePoint));
         }
     }
 
@@ -80,7 +80,7 @@ public class RollController {
 
     @PostMapping
     public RollResponse roll(@Valid @RequestBody RollRequest request) {
-        RollResult result = roller.roll(DieCode.parse(request.code()), request.toOptions());
+        RollResult result = roller.roll(DieCode.parse(request.dieCode()), request.toOptions());
 
         ResolutionDto resolution = request.difficulty() == null
                 ? null
