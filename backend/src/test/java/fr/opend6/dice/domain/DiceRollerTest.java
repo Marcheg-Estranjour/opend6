@@ -16,67 +16,67 @@ class DiceRollerTest {
     }
 
     @Test
-    void jet_simple_3D_plus_2() {
+    void addsNormalDiceWildDieAndPips() {
         // 2 dés normaux (4, 3) + Dé Libre (5) + 2 pips
-        RollResult r = roll("3D+2", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 4, 3, 5);
-        assertThat(r.total()).isEqualTo(14);
-        assertThat(r.normalDice()).containsExactly(4, 3);
-        assertThat(r.wildDice()).hasSize(1);
-        assertThat(r.criticalFailure()).isFalse();
+        RollResult result = roll("3D+2", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 4, 3, 5);
+        assertThat(result.total()).isEqualTo(14);
+        assertThat(result.normalDice()).containsExactly(4, 3);
+        assertThat(result.wildDice()).hasSize(1);
+        assertThat(result.criticalFailure()).isFalse();
     }
 
     @Test
-    void de_libre_explose_sur_6_et_un_1_apres_un_6_n_est_pas_critique() {
-        RollResult r = roll("2D", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 2, 6, 6, 1);
-        assertThat(r.wildDice().getFirst().rolls()).containsExactly(6, 6, 1);
-        assertThat(r.criticalFailure()).isFalse();
-        assertThat(r.total()).isEqualTo(2 + 13);
+    void wildDieExplodesOnSixAndAOneAfterASixIsNotCritical() {
+        RollResult result = roll("2D", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 2, 6, 6, 1);
+        assertThat(result.wildDice().getFirst().rolls()).containsExactly(6, 6, 1);
+        assertThat(result.criticalFailure()).isFalse();
+        assertThat(result.total()).isEqualTo(2 + 13);
     }
 
     @Test
-    void echec_critique_annule_le_de_libre_et_le_plus_haut() {
-        RollResult r = roll("4D", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 5, 6, 2, 1);
-        assertThat(r.criticalFailure()).isTrue();
-        assertThat(r.cancelledDice()).containsExactly(6);
-        assertThat(r.normalDice()).containsExactlyInAnyOrder(5, 2);
-        assertThat(r.total()).isEqualTo(7);
+    void criticalFailureCancelsWildDieAndHighestDie() {
+        RollResult result = roll("4D", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 5, 6, 2, 1);
+        assertThat(result.criticalFailure()).isTrue();
+        assertThat(result.cancelledDice()).containsExactly(6);
+        assertThat(result.normalDice()).containsExactlyInAnyOrder(5, 2);
+        assertThat(result.total()).isEqualTo(7);
     }
 
     @Test
-    void echec_critique_compte_normalement_en_mode_incident() {
-        RollResult r = roll("4D", RollOptions.NONE, COUNT_AND_COMPLICATION, 5, 6, 2, 1);
-        assertThat(r.criticalFailure()).isTrue();
-        assertThat(r.cancelledDice()).isEmpty();
-        assertThat(r.total()).isEqualTo(14);
+    void criticalFailureCountsNormallyWithComplicationRule() {
+        RollResult result = roll("4D", RollOptions.NONE, COUNT_AND_COMPLICATION, 5, 6, 2, 1);
+        assertThat(result.criticalFailure()).isTrue();
+        assertThat(result.cancelledDice()).isEmpty();
+        assertThat(result.total()).isEqualTo(14);
     }
 
     @Test
-    void code_1D_le_seul_de_est_le_de_libre() {
-        RollResult r = roll("1D+1", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 1);
-        assertThat(r.normalDice()).isEmpty();
-        assertThat(r.criticalFailure()).isTrue();
-        assertThat(r.total()).isEqualTo(1); // seuls les pips restent
+    void withOneDieTheOnlyDieIsTheWildDie() {
+        RollResult result = roll("1D+1", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST, 1);
+        assertThat(result.normalDice()).isEmpty();
+        assertThat(result.criticalFailure()).isTrue();
+        assertThat(result.total()).isEqualTo(1); // seuls les pips restent
     }
 
     @Test
-    void code_0D_seuls_les_pips_comptent() {
-        RollResult r = roll("0D+2", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST);
-        assertThat(r.total()).isEqualTo(2);
+    void withZeroDiceOnlyPipsCount() {
+        RollResult result = roll("0D+2", RollOptions.NONE, CANCEL_WILD_AND_HIGHEST);
+        assertThat(result.total()).isEqualTo(2);
     }
 
     @Test
-    void point_de_personnage_ajoute_un_de_libre() {
-        RollResult r = roll("2D", new RollOptions(true, false), CANCEL_WILD_AND_HIGHEST, 3, 4, 5);
-        assertThat(r.wildDice()).hasSize(2);
-        assertThat(r.total()).isEqualTo(12);
+    void characterPointAddsAWildDie() {
+        RollResult result = roll("2D", new RollOptions(true, false), CANCEL_WILD_AND_HIGHEST, 3, 4, 5);
+        assertThat(result.wildDice()).hasSize(2);
+        assertThat(result.total()).isEqualTo(12);
     }
 
     @Test
-    void point_de_destin_double_les_des_mais_pas_les_pips() {
+    void fatePointDoublesDiceButNotPips() {
         // 3D+1 -> 6D+1 : 5 normaux + 1 libre
-        RollResult r = roll("3D+1", new RollOptions(false, true), CANCEL_WILD_AND_HIGHEST, 1, 2, 3, 4, 5, 2);
-        assertThat(r.dieCode().toString()).isEqualTo("6D+1");
-        assertThat(r.wildDice()).hasSize(1);
-        assertThat(r.total()).isEqualTo(15 + 2 + 1);
+        RollResult result = roll("3D+1", new RollOptions(false, true), CANCEL_WILD_AND_HIGHEST, 1, 2, 3, 4, 5, 2);
+        assertThat(result.dieCode().toString()).isEqualTo("6D+1");
+        assertThat(result.wildDice()).hasSize(1);
+        assertThat(result.total()).isEqualTo(15 + 2 + 1);
     }
 }
