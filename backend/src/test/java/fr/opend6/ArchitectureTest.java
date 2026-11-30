@@ -34,4 +34,13 @@ class ArchitectureTest {
     void features_have_no_cycles() {
         slices().matching("fr.opend6.(*)..").should().beFreeOfCycles().check(CLASSES);
     }
+    
+    @Test
+    void domain_does_not_depend_on_java_security() {
+        noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAPackage("java.security..")
+            .because("randomness is a technical detail provided by infrastructure")
+            .check(CLASSES);
+    }
 }
